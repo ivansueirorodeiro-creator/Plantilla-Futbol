@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Constructor de Plantillas de Fútbol</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,sans-serif;background:#f5f5f0;color:#1a1a1a;min-height:100vh}
+.app-header{background:#fff;border-bottom:1px solid #e0e0d8;padding:14px 24px;display:flex;align-items:center;gap:10px}
+.app-header span{font-size:18px;font-weight:600}
+.app-body{max-width:900px;margin:0 auto;padding:24px 16px}
+.screen{display:none}.screen.active{display:block}
+.challenge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:2rem}
+.challenge-card{background:#fff;border:1px solid #e0e0d8;border-radius:12px;padding:1rem;cursor:pointer;transition:border-color 0.15s,box-shadow 0.15s}
+.challenge-card:hover{border-color:#1D9E75;box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+.challenge-card .badge{font-size:11px;padding:2px 8px;border-radius:4px;display:inline-block;margin-bottom:8px;font-weight:600}
+.challenge-card h3{font-size:14px;font-weight:600;margin-bottom:4px}
+.challenge-card p{font-size:12px;color:#666;line-height:1.5}
+.top-bar{display:flex;align-items:center;gap:12px;margin-bottom:1rem;flex-wrap:wrap}
+.top-bar h2{font-size:17px;font-weight:600;flex:1}
+.rules-list{background:#f5f5f0;border-radius:8px;padding:10px 14px;margin-bottom:1rem;display:flex;flex-wrap:wrap;gap:8px}
+.rule-tag{background:#fff;border:1px solid #e0e0d8;border-radius:4px;padding:2px 8px;font-size:11px;color:#555;display:flex;align-items:center;gap:4px}
+.pitch-wrap{display:flex;gap:20px;align-items:flex-start;flex-wrap:wrap}
+.pitch-col{flex:1;min-width:260px}
+.squad-col{flex:1;min-width:220px}
+svg.pitch{width:100%;border-radius:10px;display:block}
+.search-wrap{position:relative;margin-bottom:8px}
+.search-wrap input{width:100%;padding:8px 12px;font-size:13px;border-radius:8px;border:1px solid #ccc;background:#fff;color:#1a1a1a;outline:none}
+.search-wrap input:focus{border-color:#1D9E75;box-shadow:0 0 0 3px rgba(29,158,117,0.15)}
+.dropdown{background:#fff;border:1px solid #e0e0d8;border-radius:8px;max-height:200px;overflow-y:auto;position:absolute;top:100%;left:0;right:0;z-index:50;margin-top:2px;box-shadow:0 4px 12px rgba(0,0,0,0.1)}
+.dropdown-item{padding:8px 12px;font-size:13px;cursor:pointer;color:#1a1a1a;border-bottom:1px solid #f0f0e8}
+.dropdown-item:last-child{border-bottom:none}
+.dropdown-item:hover{background:#f5f5f0}
+.dropdown-item .club{font-size:11px;color:#888;margin-top:1px}
+.slot-row{display:flex;align-items:center;gap:8px;padding:6px 4px;border-bottom:1px solid #f0f0e8;cursor:pointer;border-radius:6px}
+.slot-row:hover{background:#f5f5f0}
+.slot-row.active-slot{background:#e1f5ee}
+.slot-num{width:24px;height:24px;border-radius:50%;background:#1D9E75;color:#fff;font-size:11px;font-weight:600;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.slot-pos{font-size:11px;color:#888;width:34px;flex-shrink:0}
+.slot-name{flex:1;font-size:13px}
+.slot-name.empty{color:#bbb;font-style:italic}
+.slot-clear{background:none;border:none;cursor:pointer;color:#bbb;font-size:16px;padding:0 2px;line-height:1}
+.slot-clear:hover{color:#e24b4a}
+.sel-slot-hint{font-size:12px;color:#1D9E75;margin-bottom:8px;min-height:18px;font-weight:500}
+.validate-bar{margin-top:1rem;padding:12px 16px;border-radius:8px;font-size:13px;font-weight:600;text-align:center;display:flex;align-items:center;justify-content:center;gap:8px}
+.validate-bar.ok{background:#e1f5ee;color:#0F6E56}
+.validate-bar.err{background:#FCEBEB;color:#A32D2D}
+button{padding:8px 16px;border-radius:8px;border:1px solid #ccc;background:#fff;color:#1a1a1a;font-size:13px;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit;transition:background 0.1s}
+button:hover{background:#f0f0e8}
+button.primary{background:#1D9E75;color:#fff;border-color:#1D9E75}
+button.primary:hover{background:#0F6E56}
+.page-title{font-size:22px;font-weight:700;margin-bottom:6px}
+.page-sub{font-size:14px;color:#666;margin-bottom:1.5rem}
+</style>
+</head>
+<body>
+<div class="app-header">
+  <i class="ti ti-ball-football" style="font-size:24px;color:#1D9E75"></i>
+  <span>Constructor de Plantillas</span>
+</div>
+<div class="app-body">
+  <div id="screen-home" class="screen active">
+    <p class="page-title">Elige un reto</p>
+    <p class="page-sub">10 retos con restricciones diferentes. Forma tu plantilla cumpliendo todas las reglas.</p>
+    <div class="challenge-grid" id="challengeGrid"></div>
+  </div>
+  <div id="screen-game" class="screen">
+    <div class="top-bar">
+      <button onclick="goHome()"><i class="ti ti-arrow-left"></i> Retos</button>
+      <h2 id="gameTitle"></h2>
+      <button class="primary" onclick="validateTeam()"><i class="ti ti-check"></i> Validar plantilla</button>
+    </div>
+    <div class="rules-list" id="rulesList"></div>
+    <div class="pitch-wrap">
+      <div class="pitch-col">
+        <svg class="pitch" id="pitchSvg" viewBox="0 0 280 420" xmlns="http://www.w3.org/2000/svg">
+          <rect width="280" height="420" fill="#2d7a3a" rx="10"/>
+          <rect x="8" y="8" width="264" height="404" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2" rx="3"/>
+          <line x1="8" y1="210" x2="272" y2="210" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+          <circle cx="140" cy="210" r="35" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+          <circle cx="140" cy="210" r="2.5" fill="rgba(255,255,255,0.6)"/>
+          <rect x="88" y="8" width="104" height="42" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+          <rect x="114" y="8" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+          <rect x="88" y="370" width="104" height="42" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+          <rect x="114" y="402" width="52" height="18" fill="none" stroke="rgba(255,255,255,0.45)" stroke-width="1.2"/>
+          <circle cx="140" cy="52" r="2.5" fill="rgba(255,255,255,0.6)"/>
+          <circle cx="140" cy="368" r="2.5" fill="rgba(255,255,255,0.6)"/>
+          <g id="playerNodes"></g>
+        </svg>
+      </div>
+      <div class="squad-col">
+        <div class="sel-slot-hint" id="selHint">Selecciona una posición en el campo</div>
+        <div class="search-wrap" id="searchWrap" style="display:none">
+          <input type="text" id="searchInput" placeholder="Buscar jugador por nombre o club..." oninput="filterPlayers()" autocomplete="off"/>
+          <div class="dropdown" id="dropdown" style="display:none"></div>
+        </div>
+        <div id="slotList"></div>
+        <div class="validate-bar" id="validateBar" style="display:none"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const CHALLENGES=[
+  {id:1,title:"Todo La Liga",color:"#E1F5EE",textColor:"#0F6E56",badgeText:"La Liga",desc:"11 jugadores, todos de La Liga. Sin repetir equipo.",formation:"4-3-3",rules:{league:"La Liga",noRepeatClub:true}},
+  {id:2,title:"Premier sin repetir nación",color:"#E6F1FB",textColor:"#185FA5",badgeText:"Premier League",desc:"Premier League. Ningún jugador puede compartir nacionalidad.",formation:"4-4-2",rules:{league:"Premier League",noRepeatNation:true}},
+  {id:3,title:"Serie A española",color:"#FAEEDA",textColor:"#854F0B",badgeText:"Serie A",desc:"Solo jugadores españoles en la Serie A italiana.",formation:"4-3-3",rules:{league:"Serie A",nationality:"Española"}},
+  {id:4,title:"Bundesliga joven",color:"#EAF3DE",textColor:"#3B6D11",badgeText:"Bundesliga",desc:"Bundesliga. Solo jugadores sub-23.",formation:"4-2-3-1",rules:{league:"Bundesliga",maxAge:23}},
+  {id:5,title:"Ligue 1 sin europeos",color:"#FBEAF0",textColor:"#993556",badgeText:"Ligue 1",desc:"Ligue 1. Todos los jugadores deben ser extraeuropeos.",formation:"3-5-2",rules:{league:"Ligue 1",noEuropean:true}},
+  {id:6,title:"El clásico mezclado",color:"#FAECE7",textColor:"#993C1D",badgeText:"La Liga",desc:"5 del Real Madrid y 6 del FC Barcelona (o viceversa).",formation:"4-3-3",rules:{league:"La Liga",mixedClubs:["Real Madrid","FC Barcelona"],splitCount:[5,6]}},
+  {id:7,title:"Champions sin repetir liga",color:"#EEEDFE",textColor:"#534AB7",badgeText:"Multiligas",desc:"11 jugadores de cualquier liga top. Ninguno del mismo campeonato.",formation:"4-4-2",rules:{noRepeatLeague:true,leagues:["La Liga","Premier League","Serie A","Bundesliga","Ligue 1"]}},
+  {id:8,title:"Premier solo ingleses",color:"#E6F1FB",textColor:"#185FA5",badgeText:"Premier League",desc:"Premier League. Solo jugadores de nacionalidad inglesa.",formation:"4-3-3",rules:{league:"Premier League",nationality:"Inglesa"}},
+  {id:9,title:"La Liga con presupuesto",color:"#FAEEDA",textColor:"#854F0B",badgeText:"La Liga",desc:"La Liga. Presupuesto máximo de 500M€ en valor de mercado.",formation:"4-4-2",rules:{league:"La Liga",budget:500,noRepeatClub:true}},
+  {id:10,title:"Serie A defensiva",color:"#EAF3DE",textColor:"#3B6D11",badgeText:"Serie A",desc:"Serie A. Al menos 6 jugadores deben ser defensas o porteros.",formation:"5-3-2",rules:{league:"Serie A",minDefenders:6}}
+];
+const FORMATIONS_POS={
+  "4-3-3":[{pos:"POR",x:140,y:392},{pos:"LI",x:48,y:322},{pos:"DFC",x:100,y:312},{pos:"DFC",x:180,y:312},{pos:"LD",x:232,y:322},{pos:"MC",x:78,y:228},{pos:"MC",x:140,y:215},{pos:"MC",x:202,y:228},{pos:"EI",x:60,y:130},{pos:"DC",x:140,y:115},{pos:"ED",x:220,y:130}],
+  "4-4-2":[{pos:"POR",x:140,y:392},{pos:"LI",x:48,y:322},{pos:"DFC",x:100,y:312},{pos:"DFC",x:180,y:312},{pos:"LD",x:232,y:322},{pos:"MCI",x:70,y:228},{pos:"MC",x:122,y:218},{pos:"MC",x:175,y:218},{pos:"MCD",x:220,y:228},{pos:"DC",x:100,y:120},{pos:"DC",x:180,y:120}],
+  "4-2-3-1":[{pos:"POR",x:140,y:392},{pos:"LI",x:48,y:322},{pos:"DFC",x:100,y:312},{pos:"DFC",x:180,y:312},{pos:"LD",x:232,y:322},{pos:"MCD",x:100,y:245},{pos:"MCD",x:180,y:245},{pos:"EI",x:65,y:168},{pos:"MC",x:140,y:162},{pos:"ED",x:215,y:168},{pos:"DC",x:140,y:100}],
+  "3-5-2":[{pos:"POR",x:140,y:392},{pos:"DFC",x:80,y:322},{pos:"DFC",x:140,y:312},{pos:"DFC",x:200,y:322},{pos:"MC",x:48,y:228},{pos:"MC",x:100,y:218},{pos:"MC",x:140,y:210},{pos:"MC",x:188,y:218},{pos:"MC",x:232,y:228},{pos:"DC",x:95,y:120},{pos:"DC",x:185,y:120}],
+  "5-3-2":[{pos:"POR",x:140,y:392},{pos:"LI",x:35,y:322},{pos:"DFC",x:85,y:308},{pos:"DFC",x:140,y:302},{pos:"DFC",x:195,y:308},{pos:"LD",x:245,y:322},{pos:"MC",x:85,y:218},{pos:"MC",x:140,y:210},{pos:"MC",x:195,y:218},{pos:"DC",x:95,y:120},{pos:"DC",x:185,y:120}]
+};
+const PLAYERS_DB=[
+  {name:"Vinícius Jr.",club:"Real Madrid",league:"La Liga",nation:"Brasileña",age:23,value:180},{name:"Bellingham",club:"Real Madrid",league:"La Liga",nation:"Inglesa",age:20,value:180},{name:"Modric",club:"Real Madrid",league:"La Liga",nation:"Croata",age:38,value:6},{name:"Carvajal",club:"Real Madrid",league:"La Liga",nation:"Española",age:32,value:25},{name:"Alaba",club:"Real Madrid",league:"La Liga",nation:"Austriaca",age:31,value:18},{name:"Courtois",club:"Real Madrid",league:"La Liga",nation:"Belga",age:31,value:35},{name:"Rodrygo",club:"Real Madrid",league:"La Liga",nation:"Brasileña",age:23,value:90},{name:"Tchouaméni",club:"Real Madrid",league:"La Liga",nation:"Francesa",age:24,value:80},{name:"Valverde",club:"Real Madrid",league:"La Liga",nation:"Uruguaya",age:25,value:100},{name:"Mbappé",club:"Real Madrid",league:"La Liga",nation:"Francesa",age:25,value:180},
+  {name:"Lamine Yamal",club:"FC Barcelona",league:"La Liga",nation:"Española",age:17,value:180},{name:"Pedri",club:"FC Barcelona",league:"La Liga",nation:"Española",age:22,value:100},{name:"Gavi",club:"FC Barcelona",league:"La Liga",nation:"Española",age:19,value:80},{name:"Ter Stegen",club:"FC Barcelona",league:"La Liga",nation:"Alemana",age:32,value:20},{name:"Raphinha",club:"FC Barcelona",league:"La Liga",nation:"Brasileña",age:27,value:80},{name:"Lewandowski",club:"FC Barcelona",league:"La Liga",nation:"Polaca",age:36,value:12},{name:"De Jong",club:"FC Barcelona",league:"La Liga",nation:"Holandesa",age:27,value:70},{name:"Koundé",club:"FC Barcelona",league:"La Liga",nation:"Francesa",age:25,value:70},{name:"Iñigo Martínez",club:"FC Barcelona",league:"La Liga",nation:"Española",age:33,value:8},
+  {name:"Griezmann",club:"Atlético Madrid",league:"La Liga",nation:"Francesa",age:33,value:20},{name:"De Paul",club:"Atlético Madrid",league:"La Liga",nation:"Argentina",age:30,value:30},{name:"Oblak",club:"Atlético Madrid",league:"La Liga",nation:"Eslovena",age:31,value:30},{name:"Sørloth",club:"Atlético Madrid",league:"La Liga",nation:"Noruega",age:28,value:35},
+  {name:"Haaland",club:"Man. City",league:"Premier League",nation:"Noruega",age:23,value:200},{name:"De Bruyne",club:"Man. City",league:"Premier League",nation:"Belga",age:32,value:60},{name:"Salah",club:"Liverpool",league:"Premier League",nation:"Egipcia",age:32,value:50},{name:"Alexander-Arnold",club:"Liverpool",league:"Premier League",nation:"Inglesa",age:25,value:80},{name:"Van Dijk",club:"Liverpool",league:"Premier League",nation:"Holandesa",age:32,value:35},{name:"Saka",club:"Arsenal",league:"Premier League",nation:"Inglesa",age:22,value:140},{name:"Ødegaard",club:"Arsenal",league:"Premier League",nation:"Noruega",age:25,value:120},{name:"Raya",club:"Arsenal",league:"Premier League",nation:"Española",age:29,value:35},{name:"Palmer",club:"Chelsea",league:"Premier League",nation:"Inglesa",age:22,value:120},{name:"Rashford",club:"Man. United",league:"Premier League",nation:"Inglesa",age:26,value:50},{name:"Bruno Fernandes",club:"Man. United",league:"Premier League",nation:"Portuguesa",age:29,value:60},
+  {name:"Musiala",club:"Bayern Munich",league:"Bundesliga",nation:"Alemana",age:21,value:130},{name:"Kane",club:"Bayern Munich",league:"Bundesliga",nation:"Inglesa",age:30,value:100},{name:"Wirtz",club:"Bayer Leverkusen",league:"Bundesliga",nation:"Alemana",age:21,value:130},{name:"Grimaldo",club:"Bayer Leverkusen",league:"Bundesliga",nation:"Española",age:28,value:45},{name:"Kimmich",club:"Bayern Munich",league:"Bundesliga",nation:"Alemana",age:29,value:60},{name:"Olise",club:"Bayern Munich",league:"Bundesliga",nation:"Francesa",age:22,value:60},
+  {name:"Dembélé",club:"PSG",league:"Ligue 1",nation:"Francesa",age:27,value:60},{name:"Donnarumma",club:"PSG",league:"Ligue 1",nation:"Italiana",age:25,value:55},{name:"Hakimi",club:"PSG",league:"Ligue 1",nation:"Marroquí",age:25,value:70},{name:"Vitinha",club:"PSG",league:"Ligue 1",nation:"Portuguesa",age:24,value:55},{name:"Barcola",club:"PSG",league:"Ligue 1",nation:"Francesa",age:22,value:70},{name:"Lacazette",club:"Lyon",league:"Ligue 1",nation:"Francesa",age:32,value:8},
+  {name:"Maignan",club:"AC Milan",league:"Serie A",nation:"Francesa",age:28,value:45},{name:"Theo Hernández",club:"AC Milan",league:"Serie A",nation:"Francesa",age:26,value:55},{name:"Leao",club:"AC Milan",league:"Serie A",nation:"Portuguesa",age:25,value:75},{name:"Lautaro",club:"Inter",league:"Serie A",nation:"Argentina",age:26,value:90},{name:"Barella",club:"Inter",league:"Serie A",nation:"Italiana",age:27,value:75},{name:"Bastoni",club:"Inter",league:"Serie A",nation:"Italiana",age:25,value:70},{name:"Calhanoglu",club:"Inter",league:"Serie A",nation:"Turca",age:30,value:45},{name:"Vlahovic",club:"Juventus",league:"Serie A",nation:"Serbia",age:24,value:60},{name:"Retegui",club:"Atalanta",league:"Serie A",nation:"Italiana",age:25,value:45},{name:"Lookman",club:"Atalanta",league:"Serie A",nation:"Nigeriana",age:26,value:50},{name:"De Ketelaere",club:"Atalanta",league:"Serie A",nation:"Belga",age:23,value:42},{name:"Reijnders",club:"AC Milan",league:"Serie A",nation:"Holandesa",age:25,value:40},{name:"Berardi",club:"Sassuolo",league:"Serie A",nation:"Española",age:29,value:15},{name:"Frattesi",club:"Inter",league:"Serie A",nation:"Italiana",age:25,value:38},{name:"Thuram",club:"Inter",league:"Serie A",nation:"Francesa",age:27,value:45},{name:"Scalvini",club:"Atalanta",league:"Serie A",nation:"Italiana",age:20,value:35},{name:"Pellegrini",club:"Roma",league:"Serie A",nation:"Española",age:27,value:28},{name:"Zaccagni",club:"Lazio",league:"Serie A",nation:"Italiana",age:29,value:28},{name:"Immobile",club:"Lazio",league:"Serie A",nation:"Italiana",age:34,value:8}
+];
+let currentChallenge=null,slots=[],selectedSlotIdx=null;
+function buildChallengeGrid(){const g=document.getElementById("challengeGrid");CHALLENGES.forEach(c=>{const d=document.createElement("div");d.className="challenge-card";d.innerHTML=`<span class="badge" style="background:${c.color};color:${c.textColor}">${c.badgeText}</span><h3>${c.title}</h3><p>${c.desc}</p>`;d.onclick=()=>startChallenge(c);g.appendChild(d);});}
+function startChallenge(c){currentChallenge=c;const positions=FORMATIONS_POS[c.formation];slots=positions.map((p,i)=>({...p,num:i+1,player:null}));selectedSlotIdx=null;document.getElementById("gameTitle").textContent=c.title;renderRules();renderPitch();renderSlotList();document.getElementById("validateBar").style.display="none";document.getElementById("searchWrap").style.display="none";document.getElementById("selHint").textContent="Selecciona una posición en el campo";document.getElementById("screen-home").classList.remove("active");document.getElementById("screen-game").classList.add("active");}
+function goHome(){document.getElementById("screen-game").classList.remove("active");document.getElementById("screen-home").classList.add("active");}
+function renderRules(){const r=currentChallenge.rules,tags=[];if(r.league)tags.push(`<span class="rule-tag"><i class="ti ti-building-stadium"></i> Liga: ${r.league}</span>`);if(r.noRepeatClub)tags.push(`<span class="rule-tag"><i class="ti ti-users"></i> Sin repetir club</span>`);if(r.noRepeatNation)tags.push(`<span class="rule-tag"><i class="ti ti-flag"></i> Sin repetir nación</span>`);if(r.noRepeatLeague)tags.push(`<span class="rule-tag"><i class="ti ti-list"></i> Sin repetir liga</span>`);if(r.nationality)tags.push(`<span class="rule-tag"><i class="ti ti-flag"></i> Nac: ${r.nationality}</span>`);if(r.maxAge)tags.push(`<span class="rule-tag"><i class="ti ti-calendar"></i> Máx ${r.maxAge} años</span>`);if(r.noEuropean)tags.push(`<span class="rule-tag"><i class="ti ti-world"></i> Sin europeos</span>`);if(r.budget)tags.push(`<span class="rule-tag"><i class="ti ti-coin"></i> Máx ${r.budget}M€</span>`);if(r.minDefenders)tags.push(`<span class="rule-tag"><i class="ti ti-shield"></i> Mín ${r.minDefenders} def/POR</span>`);if(r.mixedClubs)tags.push(`<span class="rule-tag"><i class="ti ti-shield-half"></i> ${r.mixedClubs[0]} + ${r.mixedClubs[1]}</span>`);document.getElementById("rulesList").innerHTML=tags.join("");}
+function renderPitch(){const g=document.getElementById("playerNodes");g.innerHTML="";slots.forEach((s,i)=>{const isGK=s.pos==="POR",isSel=selectedSlotIdx===i;const fill=isSel?"#1D9E75":(s.player?(isGK?"#e6a817":"#fff"):"rgba(255,255,255,0.25)");const stroke=isSel?"#0F6E56":(s.player?(isGK?"#c47c00":"#ccc"):"rgba(255,255,255,0.5)");const textFill=isSel?"#fff":(s.player?(isGK?"#fff":"#1a1a1a"):"rgba(255,255,255,0.7)");const el=document.createElementNS("http://www.w3.org/2000/svg","g");el.style.cursor="pointer";el.onclick=()=>selectSlot(i);const circle=document.createElementNS("http://www.w3.org/2000/svg","circle");circle.setAttribute("cx",s.x);circle.setAttribute("cy",s.y);circle.setAttribute("r",15);circle.setAttribute("fill",fill);circle.setAttribute("stroke",stroke);circle.setAttribute("stroke-width","1.5");const numT=document.createElementNS("http://www.w3.org/2000/svg","text");numT.setAttribute("x",s.x);numT.setAttribute("y",s.y+4);numT.setAttribute("text-anchor","middle");numT.setAttribute("font-size","10");numT.setAttribute("font-weight","600");numT.setAttribute("fill",textFill);numT.setAttribute("font-family","sans-serif");numT.textContent=s.num;el.appendChild(circle);el.appendChild(numT);if(s.player){const short=s.player.name.split(" ").pop();const nl=short.length*4.8+8;const bg=document.createElementNS("http://www.w3.org/2000/svg","rect");bg.setAttribute("x",s.x-nl/2);bg.setAttribute("y",s.y+17);bg.setAttribute("width",nl);bg.setAttribute("height",12);bg.setAttribute("rx",3);bg.setAttribute("fill","rgba(0,0,0,0.55)");const nt=document.createElementNS("http://www.w3.org/2000/svg","text");nt.setAttribute("x",s.x);nt.setAttribute("y",s.y+26);nt.setAttribute("text-anchor","middle");nt.setAttribute("font-size","8");nt.setAttribute("fill","#fff");nt.setAttribute("font-family","sans-serif");nt.textContent=short.length>10?short.slice(0,9)+"…":short;el.appendChild(bg);el.appendChild(nt);}g.appendChild(el);});}
+function selectSlot(i){selectedSlotIdx=i;document.getElementById("searchWrap").style.display="block";document.getElementById("selHint").textContent=`Posición ${slots[i].num} — ${slots[i].pos}`;document.getElementById("searchInput").value="";document.getElementById("dropdown").style.display="none";renderPitch();renderSlotList();document.getElementById("searchInput").focus();}
+function getEligiblePlayers(){if(!currentChallenge)return PLAYERS_DB;const r=currentChallenge.rules;const usedClubs=slots.filter((s,i)=>s.player&&i!==selectedSlotIdx).map(s=>s.player.club);const usedNations=slots.filter((s,i)=>s.player&&i!==selectedSlotIdx).map(s=>s.player.nation);const usedLeagues=slots.filter((s,i)=>s.player&&i!==selectedSlotIdx).map(s=>s.player.league);const usedNames=slots.filter((s,i)=>s.player&&i!==selectedSlotIdx).map(s=>s.player.name);const EU=["Española","Inglesa","Francesa","Alemana","Italiana","Portuguesa","Holandesa","Belga","Austriaca","Croata","Eslovena","Noruega","Sueca","Danesa","Griega","Serbia","Turca"];return PLAYERS_DB.filter(p=>{if(usedNames.includes(p.name))return false;if(r.league&&p.league!==r.league)return false;if(r.noRepeatClub&&usedClubs.includes(p.club))return false;if(r.noRepeatNation&&usedNations.includes(p.nation))return false;if(r.noRepeatLeague&&usedLeagues.includes(p.league))return false;if(r.nationality&&p.nation!==r.nationality)return false;if(r.maxAge&&p.age>r.maxAge)return false;if(r.noEuropean&&EU.includes(p.nation))return false;if(r.leagues&&!r.leagues.includes(p.league))return false;return true;});}
+function filterPlayers(){const q=document.getElementById("searchInput").value.toLowerCase().trim();const dd=document.getElementById("dropdown");if(!q){dd.style.display="none";return;}const results=getEligiblePlayers().filter(p=>p.name.toLowerCase().includes(q)||p.club.toLowerCase().includes(q)).slice(0,8);if(!results.length){dd.innerHTML=`<div class="dropdown-item" style="color:#aaa">Sin resultados para este reto</div>`;dd.style.display="block";return;}dd.innerHTML=results.map(p=>`<div class="dropdown-item" onclick='pickPlayer(${JSON.stringify(p).replace(/'/g,"&#39;")})'><div>${p.name}</div><div class="club">${p.club} · ${p.league} · ${p.nation} · ${p.age} años · ${p.value}M€</div></div>`).join("");dd.style.display="block";}
+function pickPlayer(p){if(selectedSlotIdx===null)return;slots[selectedSlotIdx].player=p;document.getElementById("searchInput").value="";document.getElementById("dropdown").style.display="none";selectedSlotIdx=null;document.getElementById("searchWrap").style.display="none";document.getElementById("selHint").textContent="Selecciona una posición en el campo";renderPitch();renderSlotList();document.getElementById("validateBar").style.display="none";}
+function renderSlotList(){document.getElementById("slotList").innerHTML=slots.map((s,i)=>`<div class="slot-row${selectedSlotIdx===i?" active-slot":""}" onclick="selectSlot(${i})"><div class="slot-num">${s.num}</div><div class="slot-pos">${s.pos}</div><div class="slot-name${s.player?"":" empty"}">${s.player?s.player.name:"—"}</div>${s.player?`<button class="slot-clear" onclick="clearSlot(event,${i})"><i class="ti ti-x"></i></button>`:""}</div>`).join("");}
+function clearSlot(e,i){e.stopPropagation();slots[i].player=null;renderPitch();renderSlotList();document.getElementById("validateBar").style.display="none";}
+function validateTeam(){const filled=slots.filter(s=>s.player);const errors=[];if(filled.length<11){errors.push(`Faltan ${11-filled.length} jugadores`);}const r=currentChallenge.rules,players=filled.map(s=>s.player);if(r.noRepeatClub){const clubs=players.map(p=>p.club),dup=[...new Set(clubs.filter((c,i)=>clubs.indexOf(c)!==i))];if(dup.length)errors.push(`Club repetido: ${dup.join(", ")}`);}if(r.noRepeatNation){const nats=players.map(p=>p.nation),dup=[...new Set(nats.filter((n,i)=>nats.indexOf(n)!==i))];if(dup.length)errors.push(`Nación repetida: ${dup.join(", ")}`);}if(r.noRepeatLeague){const ls=players.map(p=>p.league),dup=[...new Set(ls.filter((l,i)=>ls.indexOf(l)!==i))];if(dup.length)errors.push(`Liga repetida: ${dup.join(", ")}`);}if(r.budget){const total=players.reduce((a,p)=>a+(p.value||0),0);if(total>r.budget)errors.push(`Presupuesto: ${total}M€ / ${r.budget}M€`);}if(r.minDefenders){const dc=slots.filter(s=>s.player&&["POR","DFC","LI","LD"].includes(s.pos)).length;if(dc<r.minDefenders)errors.push(`Necesitas ${r.minDefenders} def/POR (tienes ${dc})`);}if(r.mixedClubs){const c0=players.filter(p=>p.club===r.mixedClubs[0]).length,c1=players.filter(p=>p.club===r.mixedClubs[1]).length;if(!((c0===r.splitCount[0]&&c1===r.splitCount[1])||(c0===r.splitCount[1]&&c1===r.splitCount[0])))errors.push(`Necesitas ${r.splitCount[0]} de ${r.mixedClubs[0]} y ${r.splitCount[1]} de ${r.mixedClubs[1]}`);}const bar=document.getElementById("validateBar");bar.style.display="flex";if(!errors.length){bar.className="validate-bar ok";bar.innerHTML=`<i class="ti ti-trophy"></i> ¡Reto superado! Plantilla válida`;}else{bar.className="validate-bar err";bar.innerHTML=`<i class="ti ti-alert-circle"></i> ${errors[0]}`;}}
+document.addEventListener("click",e=>{const dd=document.getElementById("dropdown");if(dd&&!dd.contains(e.target)&&e.target.id!=="searchInput")dd.style.display="none";});
+buildChallengeGrid();
+</script>
+</body>
+</html>
